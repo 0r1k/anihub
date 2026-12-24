@@ -168,7 +168,7 @@ fn unpack(archive: &[u8], is_zip: bool) -> Result<Vec<u8>> {
         let mut zip = zip::ZipArchive::new(std::io::Cursor::new(archive))?;
         for i in 0..zip.len() {
             let file = zip.by_index(i)?;
-            if file.is_file() && is_program(Path::new(file.name())) {
+            if file.is_file() && is_program(Path::new(&*file.name()?)) {
                 file.take(MAX_SIZE).read_to_end(&mut data)?;
                 return Ok(data);
             }
@@ -270,10 +270,21 @@ mod tests {
         tar.into_inner().unwrap().finish().unwrap()
     }
 
+    /// The one for Windows.
+    fn zip_archive() -> Vec<u8> {
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (name, data) in [("README.md", "readme"), (PROGRAM, "new")] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+            std::io::Write::write_all(&mut zip, data.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap().into_inner()
+    }
+
     #[test]
     fn program_is_replaced() {
         let archive = archive();
         assert_eq!(unpack(&archive, false).unwrap(), b"new");
+        assert_eq!(unpack(&zip_archive(), true).unwrap(), b"new");
         assert!(unpack(b"junk", false).is_err() && unpack(b"junk", true).is_err());
         assert!(check_sum(&archive, "00").is_err());
         let dir = tempfile::tempdir().unwrap();
