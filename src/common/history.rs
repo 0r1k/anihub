@@ -202,7 +202,7 @@ pub fn episode_ordinal(entry: &Entry, episode_title: &str) -> Option<i64> {
 pub struct Watched {
     /// The number of the last episode watched (started), None: unknown (saved before 7.1).
     pub episode: Option<i64>,
-    /// When the title was watched the last time, None: unknown (saved before 8.4).
+    /// When the title was watched the last time, None: unknown (saved before 9.0).
     pub at: Option<f64>,
 }
 

@@ -23,7 +23,7 @@ jobs:
       - name: The tag matches the project version
         run: |
           version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
-          # cargo wants three numbers, anihub has two: 8.4.0 is the version 8.4
+          # cargo wants three numbers, anihub has two: 9.0.0 is the version 9.0
           if [ "v${version%.0}" != "$GITHUB_REF_NAME" ]; then
             echo "::error::tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
             exit 1
