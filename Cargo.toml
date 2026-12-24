@@ -1,7 +1,7 @@
 [package]
 name = "anihub"
 # shown, tagged and compared as MAJOR.MINOR (see src/version.rs): cargo wants a third number, it stays 0
-version = "9.0.0"
+version = "9.1.0"
 edition = "2024"
 rust-version = "1.90"
 description = "TUI tool for watching anime with russian and ukrainian dubbing or subtitles"

@@ -325,14 +325,14 @@ CI ([build.yml](.github/workflows/build.yml)) на кожен пуш перев�
 Версія — `MAJOR.MINOR` (`7.2`, `7.3`, …). Cargo вимагає трьох чисел, тож у `Cargo.toml` третє завжди `0`:
 
 ```shell
-# 1. підняти версію в Cargo.toml: version = "9.1.0"
+# 1. підняти версію в Cargo.toml: version = "9.2.0"
 cargo check                 # оновить Cargo.lock
 # 2. закомітити й надіслати
-git commit -am "anihub 9.1"
+git commit -am "anihub 9.2"
 git push
 # 3. тег = версія з літерою v, без останнього нуля
-git tag v9.1
-git push origin v9.1
+git tag v9.2
+git push origin v9.2
 ```
 
 [release.yml](.github/workflows/release.yml) перевірить, що тег збігається з версією в `Cargo.toml`, дочекається, поки пройдуть тести й збірка на всіх ОС, і опублікує реліз із цими архівами та нотатками з комітів (їх можна відредагувати на сторінці релізу). Після цього `anihub update` у користувачів запропонує нову версію.
