@@ -11,3 +11,13 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # Cargo.lock pins the crates: users get their fixes only with a new lock file
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      crates:
+        patterns: ["*"]

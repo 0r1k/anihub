@@ -1,0 +1,67 @@
+[package]
+name = "anihub"
+# shown, tagged and compared as MAJOR.MINOR (see src/version.rs): cargo wants a third number, it stays 0
+version = "8.4.0"
+edition = "2024"
+rust-version = "1.90"
+description = "TUI tool for watching anime with russian and ukrainian dubbing or subtitles"
+readme = "README.md"
+# GPL version 3 (the LICENSE file), no "or any later version" grant
+license = "GPL-3.0-only"
+authors = ["or1k.net"]
+repository = "https://github.com/0r1k/anihub"
+keywords = ["anime", "tui", "mpv", "myanimelist"]
+categories = ["command-line-utilities", "multimedia::video"]
+publish = false
+
+[features]
+default = ["browser-cookies"]
+# `--cookies-from-browser`
+browser-cookies = ["dep:rookie"]
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+base64 = "0.22"
+bytes = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.6", features = ["derive"] }
+crossterm = { version = "0.29", features = ["event-stream"] }
+fancy-regex = "0.14"
+flate2 = "1"
+futures = "0.3"
+html-escape = "0.2"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+log = "0.4"
+open = "5"
+rand = "0.9"
+ratatui = "0.30"
+ratatui-image = { version = "12", default-features = false, features = ["crossterm"] }
+regex = "1"
+reqwest = { version = "0.13.5", features = ["brotli", "cookies", "deflate", "form", "gzip", "json", "query", "socks", "stream"] }
+rookie = { version = "0.5.6", optional = true }
+scraper = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+shlex = "1"
+tar = "0.4"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+unicode-normalization = "0.1"
+unicode-width = "0.2"
+url = "2"
+which = "8.0.7"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[target."cfg(unix)".dependencies]
+libc = "0.2.192"

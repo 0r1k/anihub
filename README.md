@@ -18,6 +18,8 @@
     * [Linux](#linux)
     * [macOS](#macos)
     * [Windows](#windows)
+    * [З вихідного коду](#з-вихідного-коду)
+    * [Перехід з версії на Python](#перехід-з-версії-на-python)
 * [Оновлення](#оновлення)
 * [Швидкий старт](#швидкий-старт)
 * [Інтерфейс](#інтерфейс)
@@ -36,44 +38,31 @@
 
 ## Встановлення
 
-Потрібні дві речі:
-
-1. **[uv](https://docs.astral.sh/uv/)** — встановлює anihub як окрему програму й сам завантажує Python 3.10+, якщо його немає. Замість uv підійде [pipx](https://pipx.pypa.io/latest/installation/).
-2. **Відеоплеєр:** [mpv](https://mpv.io/installation/) (рекомендовано) або [VLC](https://www.videolan.org/), докладніше — у розділі [Плеєри](#плеєри).
-
-Саме встановлення однакове на всіх ОС:
-
-```shell
-uv tool install https://github.com/0r1k/anihub/releases/latest/download/anihub.tar.gz
-anihub tui
-```
-
-Посилання завжди веде на останній [реліз](https://github.com/0r1k/anihub/releases). Через pipx: `pipx install https://github.com/0r1k/anihub/releases/latest/download/anihub.tar.gz`.
-
-Необов'язково — читання cookies з браузера (`--cookies-from-browser`, допомагає в рідкісних випадках з ddos-guard/cloudflare, залежність [rookiepy](https://github.com/thewh1teagle/rookie)):
-
-```shell
-uv tool install "anihub[cookies] @ https://github.com/0r1k/anihub/releases/latest/download/anihub.tar.gz"
-```
-
-У rookiepy поки немає збірок під Python 3.14: на ньому встановлюйте anihub без цієї опції.
+Потрібен **відеоплеєр:** [mpv](https://mpv.io/installation/) (рекомендовано) або [VLC](https://www.videolan.org/), докладніше — у розділі [Плеєри](#плеєри). Сам anihub — один виконуваний файл без залежностей, архіви для всіх систем лежать на сторінці [релізів](https://github.com/0r1k/anihub/releases). Команди нижче завжди беруть останній.
 
 ### Linux
 
 ```shell
-curl -LsSf https://astral.sh/uv/install.sh | sh
 sudo apt install mpv        # Debian/Ubuntu
 sudo dnf install mpv        # Fedora
 sudo pacman -S mpv          # Arch
-uv tool install https://github.com/0r1k/anihub/releases/latest/download/anihub.tar.gz
+mkdir -p ~/.local/bin
+curl -L https://github.com/0r1k/anihub/releases/latest/download/anihub-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin anihub
+anihub tui
 ```
+
+Для ARM (Raspberry Pi та інші) — `anihub-linux-aarch64.tar.gz`. Потрібна glibc 2.35 або новіша (Ubuntu 22.04, Debian 12, Fedora 36+). Якщо команду `anihub` не знайдено, додайте `~/.local/bin` у `PATH`.
 
 ### macOS
 
 ```shell
-brew install uv mpv         # або VLC: brew install --cask vlc
-uv tool install https://github.com/0r1k/anihub/releases/latest/download/anihub.tar.gz
+brew install mpv            # або VLC: brew install --cask vlc
+mkdir -p ~/.local/bin
+curl -L https://github.com/0r1k/anihub/releases/latest/download/anihub-macos-aarch64.tar.gz | tar -xz -C ~/.local/bin anihub
+~/.local/bin/anihub tui
 ```
+
+Для Mac з Intel — `anihub-macos-x86_64.tar.gz`. Щоб запускати просто `anihub`, додайте `~/.local/bin` у `PATH`.
 
 mpv і VLC знаходяться й без `PATH`: anihub шукає їх у `/Applications/mpv.app` і `/Applications/VLC.app`.
 
@@ -82,12 +71,32 @@ mpv і VLC знаходяться й без `PATH`: anihub шукає їх у `/
 У PowerShell:
 
 ```powershell
-winget install --id=astral-sh.uv -e
 winget install --id=VideoLAN.VLC -e     # або mpv: scoop install mpv (https://mpv.io/installation/)
-uv tool install https://github.com/0r1k/anihub/releases/latest/download/anihub.tar.gz
+$dir = "$env:LOCALAPPDATA\Programs\anihub"
+Invoke-WebRequest https://github.com/0r1k/anihub/releases/latest/download/anihub-windows-x86_64.zip -OutFile "$env:TEMP\anihub.zip"
+Expand-Archive "$env:TEMP\anihub.zip" $dir -Force
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
 ```
 
-Запускайте у [Windows Terminal](https://aka.ms/terminal) (вбудований у Windows 11). VLC з `C:\Program Files\VideoLAN\VLC` знаходиться без `PATH`; шлях до іншого плеєра можна вписати в `F2` → «Команда плеєра» як є, з пробілами: `C:\Program Files\MPC-HC\mpc-hc64.exe`.
+Відкрийте нове вікно термінала й запустіть `anihub tui`. Найкраще працює у [Windows Terminal](https://aka.ms/terminal) (вбудований у Windows 11). VLC з `C:\Program Files\VideoLAN\VLC` знаходиться без `PATH`; шлях до іншого плеєра можна вписати в `F2` → «Команда плеєра» як є, з пробілами: `C:\Program Files\MPC-HC\mpc-hc64.exe`.
+
+### З вихідного коду
+
+З [Rust](https://rustup.rs) 1.90 або новішим і компілятором C:
+
+```shell
+cargo install --locked --git https://github.com/0r1k/anihub
+```
+
+### Перехід з версії на Python
+
+Раніше anihub був пакетом Python, який ставили через `uv` або `pipx`. `anihub update` з такої версії цю програму не встановить. Один раз видаліть стару версію і встановіть нову, як описано вище:
+
+```shell
+uv tool uninstall anihub    # або: pipx uninstall anihub
+```
+
+Налаштування, історія та вхід у MyAnimeList лишаються: файли ті самі.
 
 ## Оновлення
 
@@ -95,14 +104,14 @@ uv tool install https://github.com/0r1k/anihub/releases/latest/download/anihub.t
 anihub update
 ```
 
-Команда перевірить останній реліз на GitHub, покаже, що нового, і попросить підтвердження `y/n`. Оновлення встановлюється тим самим способом, яким встановлено anihub (`uv tool`, `pipx` або `pip`).
+Команда перевірить останній реліз на GitHub, покаже, що нового, і попросить підтвердження. Потім завантажить архів для вашої системи, звірить його контрольну суму SHA-256 і замінить програму на місці. Якщо щось піде не так, лишиться стара версія.
 
 - `anihub update -y` — без запитання
 - `anihub update --force` — перевстановити, навіть якщо стоїть остання версія
-- `anihub check-updates` — лише перевірити (anihub — на GitHub, бібліотеку anicli-api — на PyPI)
-- `--proxy scheme://user:password@host:port` в обох командах — перевіряти через проксі; без ключа береться проксі з налаштувань (`F2`). Саме встановлення виконує `uv`, `pipx` або `pip`: вони беруть проксі зі змінних середовища (`HTTPS_PROXY`)
+- `anihub check-updates` — лише перевірити
+- `--proxy scheme://user:password@host:port` в обох командах — перевіряти й завантажувати через проксі; без ключа береться проксі з налаштувань (`F2`), `--proxy ""` — без проксі
 
-Під час кожного запуску anihub сам перевіряє, чи вийшла нова версія. Якщо вийшла, показує сповіщення й додає в нижній рядок клавішу `F9` «Оновити anihub»: вона лишається там, поки anihub відкритий. `F9` після підтвердження закриває anihub і запускає `anihub update` у тому самому терміналі. На Windows оновлення запускається в окремому вікні після виходу з anihub: запущений `anihub.exe` не можна перезаписати.
+Під час кожного запуску anihub сам перевіряє, чи вийшла нова версія. Якщо вийшла, показує сповіщення й додає в нижній рядок клавішу `F9` «Оновити anihub»: вона лишається там, поки anihub відкритий. `F9` після підтвердження закриває anihub і оновлює його в тому самому терміналі.
 
 ## Швидкий старт
 
@@ -117,7 +126,7 @@ anihub tui -q 720                       # якість (або найближч�
 
 ## Інтерфейс
 
-Повноекранний інтерфейс на [Textual](https://github.com/Textualize/textual), працює з клавіатурою й мишею. Мова (English, українська) змінюється в `F2` або ключем `--lang`, тема — в палітрі команд (`Ctrl+P` → Theme). Обидва вибори запам'ятовуються.
+Повноекранний інтерфейс на [Ratatui](https://ratatui.rs), працює з клавіатурою й мишею. Мова (English, українська) змінюється в `F2` або ключем `--lang`, тема — в палітрі команд (`Ctrl+P`). Обидва вибори запам'ятовуються.
 
 ### Головний екран
 
@@ -132,7 +141,7 @@ anihub tui -q 720                       # якість (або найближч�
 | `n` | **Сповіщення**: пов'язані тайтли (сиквели, приквели, фільми, спешли, спін-офи) до тайтлів зі статусом Watching, Completed чи On-Hold, яких ще немає у вашому списку. Найновіші в базі MyAnimeList — згори, додані за останній час позначено `НОВЕ`, кількість нових видно на вкладці. `a` — у Plan to Watch, `d` — приховати, `c` — позначити все прочитаним, `Enter` — відкрити тайтл |
 | `m` | **MyAnimeList**: ваш список із фільтром за статусом і пошуком (`f`) за будь-якою назвою — ромадзі, англійською, японською чи назвою з сайту; регістр, пробіли й розділові знаки не важливі (`dr stone` знайде «Dr. Stone: Terraforming»). `Esc` очищує пошук. `Enter` відкриває тайтл на сайті, де ви його дивилися, або шукає його на поточному |
 
-Загальні клавіші:
+Загальні клавіші (літери працюють і в українській розкладці):
 
 | Клавіша | Дія |
 |---|---|
@@ -186,7 +195,7 @@ anihub tui -q 720                       # якість (або найближч�
 
 ### Постери
 
-Постер береться з MyAnimeList, якщо тайтл прив'язано, інакше — обкладинка з сайту; у профілі так само показується аватар. Малює [textual-image](https://github.com/lnqs/textual-image) справжнім зображенням: через sixel (Windows Terminal 1.22+, Konsole, foot, WezTerm) або kitty graphics protocol (kitty, Ghostty). Якщо термінал не вміє ні того, ні іншого (наприклад, стара консоль Windows 10), постер складається з кольорових блоків — у `F2` про це є підказка.
+Постер береться з MyAnimeList, якщо тайтл прив'язано, інакше — обкладинка з сайту; у профілі так само показується аватар. Малює [ratatui-image](https://github.com/ratatui/ratatui-image) справжнім зображенням: через sixel (Windows Terminal 1.22+, Konsole, foot, WezTerm) або kitty graphics protocol (kitty, Ghostty). Якщо термінал не вміє ні того, ні іншого (наприклад, стара консоль Windows 10), постер складається з кольорових блоків — у `F2` про це є підказка.
 
 У вікні, вужчому за 110 колонок, постер ховається, вимкнути зовсім — `F2` → «Показувати постери на сторінці тайтла».
 
@@ -235,7 +244,7 @@ anihub веде ваш список на [MyAnimeList](https://myanimelist.net) 
 | Джерело | Мова | Особливості |
 |---|---|---|
 | `anitube` 🇺🇦 | українська | [anitube.in.ua](https://anitube.in.ua): озвучення й субтитри, варіанти підписано «Озвучення &lt;команда&gt;» / «Субтитри &lt;команда&gt;». Плеєри: fenixplay.xyz, moonanime.art, ashdi.vip, mp4upload — робочі йдуть першими. Частина плеєрів буває недоступна (ashdi сам сайт позначає тимчасово неробочим, moonanime і mp4upload блокуються в деяких мережах) — тоді оберіть інший плеєр або ввімкніть проксі в `F2` |
-| `animego` (за замовчуванням), `yummy-anime`, `anilibria`, `animevost`, `dreamcast`, `hdrezka`, `sameband`, `anilibme` | російська | парсери з бібліотеки [anicli-api](https://github.com/vypivshiy/anicli-api) |
+| `animego` (за замовчуванням), `yummy-anime`, `anilibria`, `animevost`, `dreamcast`, `hdrezka`, `sameband`, `anilibme` | російська | парсери перенесено з бібліотеки [anicli-api](https://github.com/vypivshiy/anicli-api) |
 
 Якщо сайт закритий у вашій мережі, допомагає проксі: `F2` → «Проксі для сайтів» або `--proxy socks5://user:password@host:port`.
 
@@ -268,7 +277,7 @@ anihub веде ваш список на [MyAnimeList](https://myanimelist.net) 
 | `anihub tui [OPTIONS]` | Запустити інтерфейс |
 | `anihub update [-y] [--force] [--proxy URL]` | Оновитися до останнього релізу (див. [Оновлення](#оновлення)) |
 | `anihub check-updates [--proxy URL]` | Перевірити, чи є нова версія |
-| `anihub version` | Версії anihub і anicli-api |
+| `anihub version` | Версія anihub |
 
 Опції `anihub tui`:
 
@@ -283,7 +292,7 @@ anihub веде ваш список на [MyAnimeList](https://myanimelist.net) 
 - `--m3u-size INTEGER` — серій в одному плейлисті (за замовчуванням 6)
 - `--timeout INTEGER` — тайм-аут HTTP, секунд (за замовчуванням 60)
 - `--proxy TEXT` — проксі http, https, socks5 або socks5h: `scheme://user:password@host:port`
-- `--cookies-from-browser BROWSER` — взяти cookies з браузера, лише для сайтів джерел (потрібен `anihub[cookies]`)
+- `--cookies-from-browser BROWSER` — взяти cookies з браузера, лише для сайтів джерел
 - `--cookies PATH` — cookies з файлу у форматі netscape
 - `-H, --header Key=Value` — додати HTTP-заголовок (можна кілька разів)
 - `--header-file PATH` — заголовки з файлу, по одному `Key=Value` на рядок
@@ -293,51 +302,43 @@ anihub веде ваш список на [MyAnimeList](https://myanimelist.net) 
 ```shell
 git clone https://github.com/0r1k/anihub
 cd anihub
-uv run anihub tui           # запустити з вихідного коду
-uv tool install .           # встановити з вихідного коду
-uv build                    # зібрати wheel і sdist у dist/
+cargo run -- tui            # запустити
+cargo test                  # тести: офлайн, у тимчасових теках, без вашого конфігу
+cargo clippy --all-targets  # помилки й стиль
+cargo fmt                   # форматування
+cargo build --release       # програма в target/release/anihub
 ```
 
-Тести (офлайн, без мережі й без вашого конфігу — вони працюють у тимчасових теках):
+Чи живі самі сайти, перевіряють окремі тести з доступом до мережі: `cargo test live -- --ignored --nocapture`.
 
-```shell
-uv run --extra dev pytest                                  # з вихідного коду
-uv run --extra dev pytest tests/test_smoke.py -k stream    # частина тестів
-```
+- [src/tui/](src/tui/) — інтерфейс
+- [src/extractors/](src/extractors/) — парсери сайтів, [src/extractors/players/](src/extractors/players/) — відеоплеєрів на них
+- [src/players/](src/players/) — запуск mpv, vlc та інших
+- [src/common/](src/common/) — MyAnimeList, історія, HTTP, проксі для відео, оновлення
 
-CI запускає ті самі тести проти встановленого wheel (`ANIHUB_TEST_INSTALLED=1` не дозволяє підхопити вихідні файли замість пакета). Локально так: `uv build --clear --out-dir /tmp/dist && ANIHUB_TEST_INSTALLED=1 uv run --no-project --isolated --with /tmp/dist/anihub-*.whl --with pytest pytest`.
+Щоб запустити anihub, не чіпаючи своїх налаштувань, вкажіть інші теки: `XDG_CONFIG_HOME=/tmp/c XDG_DATA_HOME=/tmp/d cargo run -- tui`.
 
-Лінтери (версії з `uv.lock`, CI запускає ті самі команди):
-
-```shell
-uv run --all-extras ruff check anihub tests                # помилки й стиль
-uv run --all-extras ruff format --check anihub tests       # форматування (без --check: виправити)
-uv run --all-extras mypy anihub                            # типи
-```
-
-- [anihub/tui/](anihub/tui/) — інтерфейс
-- [anihub/common/](anihub/common/) — MyAnimeList, історія, плеєри, оновлення
-- [anihub/extractors/](anihub/extractors/) — власні парсери сайтів (`anitube`); інші джерела беруться з [anicli-api](https://github.com/vypivshiy/anicli-api)
-
-Пакет — чистий Python (`py3-none-any`): одна збірка працює на всіх ОС. CI ([build.yml](.github/workflows/build.yml)) на кожен пуш збирає його на Linux, macOS і Windows з Python 3.10, 3.12 і 3.14, встановлює через `uv tool install` і проганяє тести з [tests/](tests/) на встановленому пакеті. Залежності щоразу беруться найновіші, як у користувачів при встановленні, а окрема задача перевіряє найстаріші версії, які дозволяє `pyproject.toml`. Раз на тиждень усе це запускається й без нових комітів: так видно реліз залежності, що ламає anihub, ще до того, як на нього натраплять користувачі.
+CI ([build.yml](.github/workflows/build.yml)) на кожен пуш і раз на тиждень проганяє тести й збирає архіви для Linux, macOS і Windows.
 
 ### Випуск нової версії
 
-Версія — `MAJOR.MINOR` (`7.2`, `7.3`, …):
+Версія — `MAJOR.MINOR` (`7.2`, `7.3`, …). Cargo вимагає трьох чисел, тож у `Cargo.toml` третє завжди `0`:
 
 ```shell
-# 1. підняти версію в pyproject.toml: version="7.3"
-uv lock
+# 1. підняти версію в Cargo.toml: version = "8.5.0"
+cargo check                 # оновить Cargo.lock
 # 2. закомітити й надіслати
-git commit -am "anihub 7.3"
+git commit -am "anihub 8.5"
 git push
-# 3. тег = версія з літерою v
-git tag v7.3
-git push origin v7.3
+# 3. тег = версія з літерою v, без останнього нуля
+git tag v8.5
+git push origin v8.5
 ```
 
-[release.yml](.github/workflows/release.yml) перевірить, що тег збігається з версією в `pyproject.toml`, дочекається, поки пройде вся матриця ОС × Python для цього коміту, і опублікує реліз із тими самими файлами, що пройшли тести, з файлами та нотатками з комітів (їх можна відредагувати на сторінці релізу). Після цього `anihub update` у користувачів запропонує нову версію, а посилання встановлення почне вести на неї.
+[release.yml](.github/workflows/release.yml) перевірить, що тег збігається з версією в `Cargo.toml`, дочекається, поки пройдуть тести й збірка на всіх ОС, і опублікує реліз із цими архівами та нотатками з комітів (їх можна відредагувати на сторінці релізу). Після цього `anihub update` у користувачів запропонує нову версію.
 
 ## Ліцензія
 
 [GPL-3.0](LICENSE) (лише версія 3).
+
+Парсери сайтів перенесено з [anicli-api](https://github.com/vypivshiy/anicli-api), її ліцензія MIT — у [LICENSE-anicli-api](LICENSE-anicli-api).
