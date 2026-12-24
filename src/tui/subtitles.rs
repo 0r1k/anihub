@@ -118,7 +118,7 @@ fn season_number(number: u32) -> String {
 fn words(title: &str) -> BTreeSet<String> {
     let title = fold(title);
     let text = EPISODES.replace_all(&title, " ");
-    let text = ORDINAL_SEASON.replace_all(&text, |found: &Captures| {
+    let text = ORDINAL_SEASON.replace_all(&text, |found: &Captures<str>| {
         season_number(match &found[1] {
             "втор" | "друг" => 2,
             "трет" => 3,
@@ -128,11 +128,11 @@ fn words(title: &str) -> BTreeSet<String> {
             _ => 1,
         })
     });
-    let text = SEASON.replace_all(&text, |found: &Captures| {
+    let text = SEASON.replace_all(&text, |found: &Captures<str>| {
         let number = found.iter().skip(1).flatten().next().and_then(|m| m.as_str().parse().ok());
         season_number(number.unwrap_or(1))
     });
-    WORD.find_iter(&text).flatten().map(|m| m.as_str().to_string()).collect()
+    WORD.find_iter(&*text).flatten().map(|m| m.as_str().to_string()).collect()
 }
 
 fn is_number(word: &str) -> bool {
