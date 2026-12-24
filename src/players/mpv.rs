@@ -234,7 +234,8 @@ mod tests {
         let mut one = player("mpv", 1);
         one.videos[0].0.headers.insert("X-A".into(), "1,\r\n2".into());
         one.start = 7;
-        one.args = "--fs --title='a b'".into();
+        // double quotes: the only ones on Windows
+        one.args = r#"--fs --title="a b""#.into();
         let args = build_args(&one, "/s", "https://a/1.mp4").unwrap();
         let expected = [
             "--referrer=https://a/",

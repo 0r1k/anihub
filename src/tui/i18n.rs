@@ -124,8 +124,8 @@ mod tests {
                 }
             }
         }
-        // a long text is split into lines with `\`
-        let sources = regex::Regex::new(r"\\\n\s*").unwrap().replace_all(&sources, "");
+        // a long text is split into lines with `\`, git on Windows ends them with CRLF
+        let sources = regex::Regex::new(r"\\\r?\n\s*").unwrap().replace_all(&sources, "");
         // words of the MyAnimeList pages and relations of its API
         let of_mal = "Rewatched Reread Chapters Volumes Reading Plan_to_Read Last_Online Birthday Location Joined \
                       Sequel Prequel Alternative_Setting Alternative_Version Parent_Story Summary Full_Story";

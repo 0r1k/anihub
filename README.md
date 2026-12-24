@@ -318,7 +318,7 @@ cargo build --release       # програма в target/release/anihub
 
 Щоб запустити anihub, не чіпаючи своїх налаштувань, вкажіть інші теки: `XDG_CONFIG_HOME=/tmp/c XDG_DATA_HOME=/tmp/d cargo run -- tui`.
 
-CI ([build.yml](.github/workflows/build.yml)) на кожен пуш і раз на тиждень проганяє тести й збирає архіви для Linux, macOS і Windows.
+CI ([build.yml](.github/workflows/build.yml)) на кожен пуш перевіряє форматування, clippy і тести на Linux. Тести на всіх ОС і архіви для Linux, macOS і Windows — для релізу, раз на місяць і вручну: Actions → build → Run workflow (варто зробити перед тегом).
 
 ### Випуск нової версії
 
