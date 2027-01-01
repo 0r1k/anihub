@@ -27,7 +27,7 @@ bytes = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 clap = { version = "4.6", features = ["derive"] }
 crossterm = { version = "0.29", features = ["event-stream"] }
-fancy-regex = "0.21"
+fancy-regex = "0.22"
 flate2 = "1"
 futures = "0.3"
 html-escape = "0.3"
